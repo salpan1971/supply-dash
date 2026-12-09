@@ -2,3 +2,8 @@ data/*
 !data/market.json
 reports/
 *.bak*
+trader/.env
+trader/.token.json
+trader/ledger.json
+__pycache__/
+.pytest_cache/
