@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>모의투자 주문 브리지</title>
+<style>
+:root{--g:#008254;--r:#d33;--b:#ddd}body{font:15px/1.5 system-ui,'Malgun Gothic',sans-serif;max-width:980px;margin:0 auto;padding:16px;color:#222}
+h1{font-size:20px}h2{font-size:16px;margin:20px 0 6px}.card{border:1px solid var(--b);border-radius:10px;padding:12px;margin:10px 0}
+textarea{width:100%;height:90px;font:12px monospace;box-sizing:border-box}table{border-collapse:collapse;width:100%}th,td{padding:6px 8px;border-bottom:1px solid #eee;text-align:left}td.n,th.n{text-align:right}
+button{padding:7px 14px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:6px;cursor:pointer;font-weight:600}button.p{background:var(--g);color:#fff}button.d{background:var(--r);border-color:var(--r);color:#fff}button:disabled{opacity:.4}
+.tag{font-size:12px;padding:1px 7px;border-radius:9px;background:#eee}.buy{color:#c22;font-weight:700}.sell{color:#14c;font-weight:700}
+#bn{padding:8px 12px;border-radius:8px;font-weight:600}.paper{background:#e6f4ee;color:var(--g)}.live{background:#fde8e8;color:var(--r)}.fake{background:#fff3cd;color:#8a6d00}
+#msg{margin:8px 0;min-height:1.4em}.err{color:var(--r)}.ok{color:var(--g)}small,.muted{color:#777}
+</style>
+<h1>모의투자 → 실제 주문 브리지</h1>
+<div id="bn" class="paper">모의투자 서버</div>
+<div class="card">
+ <b>1. 모의투자 기록 불러오기</b> <small>(대시보드 모의투자 탭 → 내보내기로 받은 JSON)</small><br>
+ <input type="file" id="f" accept=".json"> <small>또는 아래에 붙여넣기</small>
+ <textarea id="t" placeholder='{"positions":[...]}'></textarea>
+ <p>서버: <label><input type="radio" name="m" value="paper" checked> 모의투자</label> <label><input type="radio" name="m" value="live"> 실전(실제 돈)</label>
+ &nbsp; <button class="p" id="go">현황·주문 계산 (주문 안 나감)</button></p>
+</div>
+<div id="msg"></div><div id="out"></div>
+<script>
+const $=s=>document.querySelector(s),T=location.hash.slice(1),fmt=v=>v==null?'-':Math.round(v).toLocaleString('ko-KR');
+let FAKE=false;
+const mode=()=>document.querySelector('[name=m]:checked').value;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function banner(){const b=$('#bn');if(FAKE){b.className='fake';b.textContent='데모 모드 — 가짜 계좌, 실제 주문 없음'}else if(mode()==='live'){b.className='live';b.textContent='⚠ 실전 서버 — 실제 돈이 거래됩니다'}else{b.className='paper';b.textContent='모의투자 서버'}}
+document.querySelectorAll('[name=m]').forEach(e=>e.onchange=banner);
+$('#f').onchange=e=>{const r=new FileReader();r.onload=()=>$('#t').value=r.result;r.readAsText(e.target.files[0])};
+async function api(p,b){const r=await fetch(p,{method:'POST',headers:{'X-Token':T,'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function body(extra){let s;try{s=JSON.parse($('#t').value)}catch(e){throw new Error('JSON을 읽을 수 없습니다')}return Object.assign({state:s,mode:mode()},extra)}
+function grp(title,a){return `<h2>${title} <span class="tag">${a.length}</span></h2>`+(a.length?`<table><tr><th>종목</th><th class=n>예산</th><th class=n>현재가</th><th class=n>보유</th><th class=n>평단</th></tr>${a.map(x=>`<tr><td><b>${esc(x.name)}</b> <small>${esc(x.code)}</small></td><td class=n>${fmt(x.budget)} ×${x.n}</td><td class=n>${fmt(x.price)}</td><td class=n>${x.held?x.held.qty+'주':'-'}</td><td class=n>${x.held?fmt(x.held.avg):'-'}</td></tr>`).join('')}</table>`:'<p class=muted>없음</p>')}
+let ORD=[];
+function render(j){FAKE=j.fake;banner();ORD=j.orders;const g=j.groups;
+ let h=grp('진입 종목',g.enter)+grp('진입대기 종목',g.wait)+(g.end.length?`<p class=muted>종료(손절 등) 제외: ${g.end.map(esc).join(', ')}</p>`:'');
+ h+=`<h2>오늘 낼 주문 <span class="tag">${ORD.length}</span></h2>`;
+ if(!ORD.length)h+='<p class=muted>오늘 낼 주문이 없습니다.</p>';
+ else h+=`<table><tr><th></th><th>구분</th><th>종목</th><th class=n>수량</th><th class=n>예상금액</th><th>사유</th></tr>${ORD.map((o,i)=>`<tr><td><input type=checkbox class=ck value="${esc(o.key)}" checked></td><td class=${o.side}>${o.side=='buy'?'매수':'매도'}</td><td>${esc(o.name)}</td><td class=n>${o.qty}주</td><td class=n>${fmt(o.amt)}</td><td><small>${esc(o.why)}</small></td></tr>`).join('')}</table>
+ <p><button class="${mode()==='live'?'d':'p'}" id="send">선택한 주문 전송</button> <small>수량·가격은 전송 시 서버가 다시 계산합니다</small></p>`;
+ $('#out').innerHTML=h;const s=$('#send');if(s)s.onclick=send}
+$('#go').onclick=async()=>{$('#msg').className='';$('#msg').textContent='불러오는 중…';try{render(await api('/api/plan',body()));$('#msg').textContent=''}catch(e){$('#msg').className='err';$('#msg').textContent=e.message}};
+async function send(){const keys=[...document.querySelectorAll('.ck:checked')].map(c=>c.value);if(!keys.length)return;
+ let confirmTxt='';
+ if(mode()==='live'&&!FAKE){confirmTxt=prompt(`실제 돈으로 ${keys.length}건을 주문합니다.\n계속하려면 "실전 주문" 을 입력하세요.`)||'';if(confirmTxt!=='실전 주문')return}
+ else if(!confirm(`${keys.length}건을 전송할까요?`))return;
+ try{const r=await api('/api/send',body({keys,confirm:confirmTxt}));$('#msg').className='ok';$('#msg').innerHTML=r.results.map(x=>`${x.ok?'✓':'✗'} ${esc(x.key)} — ${esc(x.msg)}`).join('<br>');
+  render(await api('/api/plan',body()))}catch(e){$('#msg').className='err';$('#msg').textContent=e.message}}
+banner();
+</script></html>
