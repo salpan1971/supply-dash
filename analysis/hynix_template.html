@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SK하이닉스(000660) 수급 분석 리포트</title>
+<meta name="claude:search" content="SK하이닉스 한 종목을 깊게 분석하는 한국어 투자 분석 페이지. 캔들 차트와 이동평균, 외국인·기관 수급표와 매집 이평, 분기 실적과 매출 추이, 증권사 리포트 요약, 최근 뉴스, 시나리오별 주가 전망을 한 화면에 모았다. 어두운 금융 대시보드 스타일이며 종목 리포트, 수급 분석 보고서로도 불린다.">
+<style>
+:root{--bg:#0e1116;--card:#161b22;--line:#262d38;--tx:#e6e9ee;--mut:#8b95a5;--up:#ef5350;--dn:#4a90e2;--acc:#f5b942;--grn:#3fb68b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 4px}h3{font-size:14px;margin:14px 0 6px;color:var(--acc)}
+.sub{color:var(--mut);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.px{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:12px}
+.kpi{background:#11161d;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.kpi b{display:block;font-size:15px}.kpi span{font-size:11px;color:var(--mut)}
+.verdict{border-left:4px solid var(--acc)}
+.verdict ul{margin:6px 0 0 18px;padding:0}.verdict li{margin:3px 0}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:4px}
+.t-g{background:#12342b;color:var(--grn)}.t-r{background:#3a1b1b;color:var(--up)}.t-y{background:#3a2f12;color:var(--acc)}
+.cv{position:relative;width:100%}canvas{display:block;width:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut);margin:6px 0}
+.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
+.tip{position:absolute;pointer-events:none;background:#000d;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap;display:none;z-index:3}
+.tabs{display:flex;gap:6px;margin:8px 0}
+.tabs button{background:#11161d;color:var(--mut);border:1px solid var(--line);border-radius:16px;padding:3px 12px;cursor:pointer;font-size:12px}
+.tabs button.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;position:sticky;top:0;background:var(--card)}
+th:first-child,td:first-child{text-align:left}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.grid2>div,.sc>div,.card{min-width:0}html,body{overflow-x:hidden}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}.px{font-size:28px}}
+.rep{border-top:1px solid var(--line);padding:10px 0}.rep:first-of-type{border-top:0}
+.rep b{color:var(--acc)}
+.news a{color:var(--tx);text-decoration:none}.news a:hover{text-decoration:underline}
+.news li{margin:7px 0}.news small{color:var(--mut)}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:760px){.sc{grid-template-columns:1fr}}
+.sc>div{background:#11161d;border:1px solid var(--line);border-radius:10px;padding:12px}
+.sc .p{font-size:22px;font-weight:700}
+.disc{font-size:11.5px;color:var(--mut);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="card" style="margin-top:0">
+  <div class="hd">
+    <div>
+      <h1>SK하이닉스 <span class="sub">000660 · 코스피 · 반도체</span></h1>
+      <div class="sub" id="asof"></div>
+    </div>
+    <div style="text-align:right"><div class="px" id="px"></div><div id="chg"></div></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+</div>
+
+<div class="card verdict">
+  <h2>한 줄 결론</h2>
+  <div><span class="tag t-g">펀더멘털 매우 강함</span><span class="tag t-r">수급은 4개월째 이탈</span><span class="tag t-y">중립~조건부 반등</span></div>
+  <ul id="verdict"></ul>
+</div>
+
+<div class="card">
+  <h2>① 주가 차트 · 이동평균 · 외국인 매집 단가</h2>
+  <div class="sub">최근 120거래일 일봉. 한국식 색상(상승 빨강 / 하락 파랑). 마우스를 올리면 상세값이 보입니다.</div>
+  <div class="leg" id="leg1"></div>
+  <div class="cv" id="cv1"><canvas></canvas><div class="tip"></div></div>
+</div>
+
+<div class="card">
+  <h2>② 매집 이평 — 외국인·기관 누적 순매수와 이동평균</h2>
+  <div class="sub">최근 60거래일 순매수 수량(주)을 누적한 선입니다. 누적선이 자기 이동평균 위로 올라서면 매집 전환, 아래면 분산(이탈)으로 읽습니다.</div>
+  <div class="leg" id="leg2"></div>
+  <div class="cv" id="cv2"><canvas></canvas><div class="tip"></div></div>
+  <div id="accnote" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>③ 수급표</h2>
+  <div class="sub">금액(억원)은 순매수 수량 × 당일 종가로 환산한 값입니다. * 12/10 행(외국인·기관)은 수급 대시보드 잠정치이며 개인 수량은 아직 집계되지 않아 개인 합계에서 제외했습니다.</div>
+  <h3>기간 합계</h3>
+  <div class="tw"><table id="sumtbl"></table></div>
+  <h3>일별 (최근 20거래일)</h3>
+  <div class="tw"><table id="daytbl"></table></div>
+</div>
+
+<div class="card">
+  <h2>④ 매출·실적 현황</h2>
+  <div class="sub">단위: 조원. 2026.12는 컨센서스(추정). 출처: 네이버 증권 재무 데이터.</div>
+  <div class="grid2">
+    <div><h3>분기 매출 · 영업이익</h3><div class="cv" id="cv3"><canvas></canvas><div class="tip"></div></div></div>
+    <div><h3>연간 실적</h3><div class="tw"><table id="anntbl"></table></div></div>
+  </div>
+  <div id="fnote" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <h2>⑤ 증권사 리포트</h2>
+  <div class="sub">네이버 증권에 올라온 최근 리포트. 요약은 본문에서 핵심만 옮겼습니다.</div>
+  <div id="reps"></div>
+  <div class="kpis" id="cons"></div>
+</div>
+
+<div class="card">
+  <h2>⑥ 주요 뉴스 (12/10 기준)</h2>
+  <ul class="news" id="news" style="padding-left:18px;margin:8px 0 0"></ul>
+</div>
+
+<div class="card">
+  <h2>⑦ 향후 주가 전망</h2>
+  <div class="sub">6~12개월 시나리오. 추정 EPS 354,185원(2026E 컨센서스)과 리포트 목표 근거를 바탕으로 한 가정이며 예측이 아닙니다.</div>
+  <div class="sc" id="scen" style="margin-top:10px"></div>
+  <h3>주요 가격대</h3>
+  <div class="tw"><table id="lvl"></table></div>
+  <h3>체크포인트</h3>
+  <ul id="chk" style="margin:4px 0 0 18px;padding:0"></ul>
+  <p class="disc">※ 본 페이지는 공개된 시세·수급·리포트 자료를 정리한 참고용 분석이며 투자 권유가 아닙니다. 수급 일부(12/10)는 잠정치이고, 목표주가·시나리오는 가정에 따라 크게 달라집니다. 투자 판단과 손익의 책임은 투자자 본인에게 있습니다.</p>
+</div>
+
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const $ = (s) => document.querySelector(s);
+const fmt = (x) => Math.round(x).toLocaleString('ko-KR');
+const sgn = (x) => (x > 0 ? '+' : '') + fmt(x);
+const cls = (x) => (x > 0 ? 'up' : x < 0 ? 'dn' : '');
+const dstr = (d) => d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6);
+const sma = (a, n) => a.map((_, i) => (i < n - 1 ? null : a.slice(i - n + 1, i + 1).reduce((s, v) => s + v, 0) / n));
+
+// ---------- 데이터 정리 ----------
+const O = D.ohlc, N = O.length, last = O[N - 1], prev = O[N - 2];
+const closes = O.map((r) => r.c);
+const MA = { 5: sma(closes, 5), 20: sma(closes, 20), 60: sma(closes, 60), 120: sma(closes, 120) };
+const flowDates = Object.keys(D.flow).sort();
+const F = flowDates.map((d) => { const r = O.find((o) => o.d === d); return { d, c: r ? r.c : null, ...D.flow[d] }; });
+const F60 = F.slice(-61); // 12/10 포함 61행 → 60거래일 + 오늘
+const eok = (q, c) => (q == null ? null : (q * c) / 1e8);
+
+// 외국인 매집 단가: 최근 20거래일 순매수일 가중평균가 (롤링)
+function buyVWAP(key, win) {
+  return O.map((r, idx) => {
+    let q = 0, a = 0;
+    for (let k = Math.max(0, idx - win + 1); k <= idx; k++) {
+      const fl = D.flow[O[k].d]; if (!fl || fl[key] == null || fl[key] <= 0) continue;
+      q += fl[key]; a += fl[key] * O[k].c;
+    }
+    return q ? a / q : null;
+  });
+}
+const fAvg20 = buyVWAP('f', 20);
+const fAvgNow = (() => { for (let i = N - 1; i >= 0; i--) if (fAvg20[i]) return fAvg20[i]; })();
+
+// ---------- 헤더 / KPI ----------
+const chgv = last.c - prev.c, chgp = chgv / prev.c * 100;
+$('#asof').textContent = '기준일 ' + dstr(last.d) + ' 종가 · 데이터 수집 ' + D.built.replace('T', ' ');
+$('#px').textContent = fmt(last.c) + '원';
+$('#chg').innerHTML = `<span class="${cls(chgv)}">${chgv > 0 ? '▲' : '▼'} ${fmt(Math.abs(chgv))} (${chgp > 0 ? '+' : ''}${chgp.toFixed(2)}%)</span>`;
+const hi52 = Math.max(...closes), lo52 = Math.min(...closes.slice(-250));
+const kp = [['시가총액', '약 893조원'], ['PER (실적)', '4.83배'], ['추정 PER', '3.57배'], ['PBR', '2.91배'], ['외국인 보유율', '49.34%'],
+  ['52주 고점 대비', ((last.c / hi52 - 1) * 100).toFixed(1) + '%'], ['120일선 대비', ((last.c / MA[120][N - 1] - 1) * 100).toFixed(1) + '%'], ['컨센서스 목표가', '2,959,048원']];
+$('#kpis').innerHTML = kp.map((k) => `<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+
+// ---------- 캔버스 공통 ----------
+function setup(host, h) {
+  const cv = host.querySelector('canvas'), dpr = window.devicePixelRatio || 1, w = host.clientWidth;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  return { g, w, h, cv, tip: host.querySelector('.tip') };
+}
+const C = { grid: '#262d38', mut: '#8b95a5', up: '#ef5350', dn: '#4a90e2', tx: '#e6e9ee' };
+function yscale(min, max, top, bot) { const p = (max - min) * 0.06 || 1; min -= p; max += p; return { y: (v) => bot - ((v - min) / (max - min)) * (bot - top), min, max }; }
+function gridY(g, s, left, right, n, f) {
+  g.font = '11px sans-serif'; g.fillStyle = C.mut; g.strokeStyle = C.grid; g.lineWidth = 1; g.textAlign = 'right';
+  for (let i = 0; i <= n; i++) { const v = s.min + ((s.max - s.min) * i) / n, y = s.y(v); g.beginPath(); g.moveTo(left, y); g.lineTo(right, y); g.stroke(); g.fillText(f(v), left - 6, y + 4); }
+}
+function line(g, xs, vals, y, color, wd, dash) {
+  g.beginPath(); g.strokeStyle = color; g.lineWidth = wd || 1.3; g.setLineDash(dash || []); let st = false;
+  vals.forEach((v, i) => { if (v == null) { st = false; return; } if (!st) { g.moveTo(xs(i), y(v)); st = true; } else g.lineTo(xs(i), y(v)); });
+  g.stroke(); g.setLineDash([]);
+}
+function legend(id, items) { $(id).innerHTML = items.map((i) => `<span><i style="background:${i[1]}"></i>${i[0]}</span>`).join(''); }
+
+// ---------- ① 가격 차트 ----------
+const SHOW = 120, S0 = N - SHOW;
+function chart1() {
+  const host = $('#cv1'), W = host.clientWidth, H = W < 520 ? 380 : 470; const { g, w, h, cv, tip } = setup(host, H);
+  const L = 62, R = 8, pT = 8, pB = 22, volH = 70, priceB = h - pB - volH - 10;
+  const idx = [...Array(SHOW).keys()], cw = (w - L - R) / SHOW, xs = (i) => L + cw * (i + 0.5);
+  const sl = O.slice(S0);
+  let mn = Infinity, mx = -Infinity;
+  sl.forEach((r) => { mn = Math.min(mn, r.l); mx = Math.max(mx, r.h); });
+  const ps = yscale(mn, mx, pT, priceB), vmax = Math.max(...sl.map((r) => r.v));
+  const vy = (v) => h - pB - (v / vmax) * volH;
+  g.clearRect(0, 0, w, h); gridY(g, ps, L, w - R, 5, (v) => (v / 10000).toFixed(0) + '만');
+  // 월 구분선
+  g.textAlign = 'center'; let pm = '';
+  sl.forEach((r, i) => { const m = r.d.slice(0, 6); if (m !== pm) { pm = m; g.fillStyle = C.mut; g.fillText(r.d.slice(4, 6) + '월', xs(i), h - 6); g.strokeStyle = C.grid; g.beginPath(); g.moveTo(xs(i) - cw / 2, pT); g.lineTo(xs(i) - cw / 2, h - pB); g.stroke(); } });
+  // 거래량
+  sl.forEach((r, i) => { g.fillStyle = r.c >= r.o ? '#ef535066' : '#4a90e266'; g.fillRect(xs(i) - cw * 0.35, vy(r.v), cw * 0.7, h - pB - vy(r.v)); });
+  // 캔들
+  sl.forEach((r, i) => {
+    const col = r.c >= r.o ? C.up : C.dn; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(xs(i), ps.y(r.h)); g.lineTo(xs(i), ps.y(r.l)); g.stroke();
+    const y1 = ps.y(Math.max(r.o, r.c)), y2 = ps.y(Math.min(r.o, r.c)); g.fillRect(xs(i) - cw * 0.35, y1, cw * 0.7, Math.max(1, y2 - y1));
+  });
+  const cols = { 5: '#f5b942', 20: '#c77dff', 60: '#3fb68b', 120: '#ffffff' };
+  [5, 20, 60, 120].forEach((m) => line(g, xs, MA[m].slice(S0), ps.y, cols[m], m === 120 ? 1.6 : 1.3));
+  line(g, xs, fAvg20.slice(S0), ps.y, '#ff8a65', 1.8, [5, 4]);
+  legend('#leg1', [['5일', cols[5]], ['20일', cols[20]], ['60일', cols[60]], ['120일', cols[120]], ['외국인 20일 매집단가(점선)', '#ff8a65']]);
+  hover(host, cv, tip, (mx) => {
+    const i = Math.min(SHOW - 1, Math.max(0, Math.floor((mx - L) / cw))), r = sl[i], k = S0 + i, f = D.flow[r.d], pr = O[k - 1];
+    const ch = pr ? ((r.c / pr.c - 1) * 100).toFixed(2) : '-';
+    return { x: xs(i), html: `<b>${dstr(r.d)}</b><br>시 ${fmt(r.o)} 고 ${fmt(r.h)}<br>저 ${fmt(r.l)} 종 ${fmt(r.c)} (${ch}%)<br>거래량 ${fmt(r.v)}<br>` +
+      ['5', '20', '60', '120'].map((m) => MA[m][k] ? `MA${m} ${fmt(MA[m][k])}` : '').filter(Boolean).join(' · ') +
+      (f ? `<br>외 ${sgn(f.f)}주 · 기 ${sgn(f.i)}주` : '') };
+  }, L, w - R, pT, h - pB);
+}
+
+// ---------- ② 매집 이평 ----------
+const cumF = [], cumI = []; { let a = 0, b = 0; F60.forEach((r) => { a += r.f; b += r.i; cumF.push(a); cumI.push(b); }); }
+const cumFI = cumF.map((v, i) => v + cumI[i]);
+const cumMA5 = sma(cumFI, 5), cumMA20 = sma(cumFI, 20);
+function chart2() {
+  const host = $('#cv2'), W = host.clientWidth, H = W < 520 ? 400 : 460; const { g, w, h, cv, tip } = setup(host, H);
+  const L = 62, R = 8, pT = 8, pB = 22, barH = 110, topB = h - pB - barH - 14;
+  const n = F60.length, cw = (w - L - R) / n, xs = (i) => L + cw * (i + 0.5);
+  const all = [...cumFI, ...cumF, ...cumI, 0].map((v) => v / 1e4);
+  const s = yscale(Math.min(...all), Math.max(...all), pT, topB);
+  g.clearRect(0, 0, w, h); gridY(g, s, L, w - R, 5, (v) => v.toFixed(0) + '만주');
+  g.strokeStyle = '#555'; g.beginPath(); g.moveTo(L, s.y(0)); g.lineTo(w - R, s.y(0)); g.stroke();
+  const sc = (a) => a.map((v) => (v == null ? null : v / 1e4));
+  line(g, xs, sc(cumF), s.y, '#ff8a65', 1.4); line(g, xs, sc(cumI), s.y, '#64b5f6', 1.4);
+  line(g, xs, sc(cumFI), s.y, '#ffffff', 2.2); line(g, xs, sc(cumMA5), s.y, '#f5b942', 1.6); line(g, xs, sc(cumMA20), s.y, '#c77dff', 1.8);
+  // 일별 막대 (외+기 합, 억원)
+  const eo = F60.map((r) => eok(r.f + r.i, r.c)), bm = Math.max(...eo.map(Math.abs)), mid = h - pB - barH / 2;
+  g.strokeStyle = C.grid; g.beginPath(); g.moveTo(L, mid); g.lineTo(w - R, mid); g.stroke();
+  g.fillStyle = C.mut; g.textAlign = 'right'; g.fillText('외+기(억)', L - 6, mid + 4);
+  eo.forEach((v, i) => { g.fillStyle = v >= 0 ? C.up : C.dn; const bh = (Math.abs(v) / bm) * (barH / 2 - 2); g.fillRect(xs(i) - cw * 0.35, v >= 0 ? mid - bh : mid, cw * 0.7, bh); });
+  g.textAlign = 'center'; let pm = '';
+  F60.forEach((r, i) => { const m = r.d.slice(0, 6); if (m !== pm) { pm = m; g.fillStyle = C.mut; g.fillText(r.d.slice(4, 6) + '월', xs(i), h - 6); } });
+  legend('#leg2', [['외국인 누적', '#ff8a65'], ['기관 누적', '#64b5f6'], ['외+기 누적', '#fff'], ['매집이평 5일', '#f5b942'], ['매집이평 20일', '#c77dff']]);
+  hover(host, cv, tip, (mx) => {
+    const i = Math.min(n - 1, Math.max(0, Math.floor((mx - L) / cw))), r = F60[i];
+    return { x: xs(i), html: `<b>${dstr(r.d)}</b>${r.est ? ' (잠정)' : ''}<br>종가 ${fmt(r.c)}<br>일별 외 ${sgn(r.f)} · 기 ${sgn(r.i)}주<br>누적 외 ${sgn(cumF[i])} · 기 ${sgn(cumI[i])}<br>외+기 누적 ${sgn(cumFI[i])}주<br>MA5 ${cumMA5[i] == null ? '-' : sgn(cumMA5[i])} / MA20 ${cumMA20[i] == null ? '-' : sgn(cumMA20[i])}` };
+  }, L, w - R, pT, h - pB);
+}
+
+// ---------- 호버 ----------
+function hover(host, cv, tip, fn, L, Rr, T, B) {
+  cv.onmousemove = cv.ontouchmove = (e) => {
+    const rc = cv.getBoundingClientRect(), p = e.touches ? e.touches[0] : e, mx = p.clientX - rc.left;
+    if (mx < L || mx > Rr) { tip.style.display = 'none'; return; }
+    const o = fn(mx); tip.innerHTML = o.html; tip.style.display = 'block';
+    const tw = tip.offsetWidth; tip.style.left = Math.min(Math.max(o.x + 12, 4), host.clientWidth - tw - 4) + 'px'; tip.style.top = '10px';
+  };
+  cv.onmouseleave = () => (tip.style.display = 'none');
+}
+
+// ---------- ③ 수급표 ----------
+function tables() {
+  const wins = [['5일', 5], ['20일', 20], ['60일', 60]];
+  const rows = wins.map(([nm, w]) => {
+    const s = F.slice(-w); const sum = (k) => s.reduce((a, r) => a + (r[k] || 0), 0), amt = (k) => s.reduce((a, r) => a + (r[k] == null ? 0 : eok(r[k], r.c)), 0);
+    const bd = (k) => { const b = s.filter((r) => r[k] > 0); return b.length ? Math.round(b.reduce((a, r) => a + r[k] * r.c, 0) / b.reduce((a, r) => a + r[k], 0)) : null; };
+    return { nm, f: sum('f'), fa: amt('f'), i: sum('i'), ia: amt('i'), fb: bd('f'), ib: bd('i'), pa: amt('p'), p: s.reduce((a, r) => a + (r.p || 0), 0) };
+  });
+  const rr = (v, f) => v == null ? '-' : `<span class="${cls(v)}">${f(v)}</span>`;
+  $('#sumtbl').innerHTML = '<tr><th>기간</th><th>외국인(주)</th><th>외국인(억)</th><th>외 매수단가</th><th>기관(주)</th><th>기관(억)</th><th>기 매수단가</th><th>개인(억)*</th></tr>' +
+    rows.map((r) => `<tr><td>${r.nm}</td><td>${rr(r.f, sgn)}</td><td>${rr(r.fa, sgn)}</td><td>${r.fb ? fmt(r.fb) : '-'}</td><td>${rr(r.i, sgn)}</td><td>${rr(r.ia, sgn)}</td><td>${r.ib ? fmt(r.ib) : '-'}</td><td>${rr(r.pa, sgn)}</td></tr>`).join('');
+  const days = F.slice(-20).reverse();
+  $('#daytbl').innerHTML = '<tr><th>일자</th><th>종가</th><th>등락</th><th>외국인(주)</th><th>기관(주)</th><th>개인(주)</th><th>외인(억)</th><th>기관(억)</th><th>외인보유율</th></tr>' +
+    days.map((r) => { const k = O.findIndex((o) => o.d === r.d), ch = k > 0 ? (O[k].c / O[k - 1].c - 1) * 100 : 0;
+      return `<tr><td>${r.d.slice(4, 6)}/${r.d.slice(6)}${r.est ? '*' : ''}</td><td>${fmt(r.c)}</td><td class="${cls(ch)}">${ch > 0 ? '+' : ''}${ch.toFixed(2)}%</td><td>${rr(r.f, sgn)}</td><td>${rr(r.i, sgn)}</td><td>${r.p == null ? '-' : rr(r.p, sgn)}</td><td>${rr(eok(r.f, r.c), (v) => sgn(v))}</td><td>${rr(eok(r.i, r.c), (v) => sgn(v))}</td><td>${r.h.toFixed(2)}%</td></tr>`; }).join('');
+  return rows;
+}
+
+// ---------- ④ 실적 ----------
+function fin() {
+  const q = D.q, a = D.a, get = (info, t) => info.rowList.find((r) => r.title === t).columns, num = (s) => (s === '-' ? null : parseFloat(s.replace(/,/g, '')));
+  const keys = q.trTitleList.map((t) => t.key), titles = q.trTitleList.map((t) => t.title.replace(/\.$/, ''));
+  const rev = keys.map((k) => num(get(q, '매출액')[k].value) / 1e4), op = keys.map((k) => num(get(q, '영업이익')[k].value) / 1e4);
+  const host = $('#cv3'), { g, w, h, cv, tip } = setup(host, 260);
+  const L = 44, R = 8, pT = 14, pB = 26, n = keys.length, gw = (w - L - R) / n, mx = Math.max(...rev) * 1.1, y = (v) => h - pB - (v / mx) * (h - pB - pT);
+  g.clearRect(0, 0, w, h); g.font = '11px sans-serif'; g.strokeStyle = C.grid; g.fillStyle = C.mut; g.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) { const v = (mx * i) / 4; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - R, y(v)); g.stroke(); g.fillText(v.toFixed(0), L - 5, y(v) + 4); }
+  keys.forEach((k, i) => {
+    const x0 = L + gw * i + gw * 0.14, bw = gw * 0.34, est = q.trTitleList[i].isConsensus === 'Y';
+    g.globalAlpha = est ? 0.55 : 1; g.fillStyle = '#64b5f6'; g.fillRect(x0, y(rev[i]), bw, h - pB - y(rev[i])); g.fillStyle = '#f5b942'; g.fillRect(x0 + bw + 3, y(op[i]), bw, h - pB - y(op[i])); g.globalAlpha = 1;
+    g.fillStyle = C.tx; g.textAlign = 'center'; g.fillText(rev[i].toFixed(0), x0 + bw / 2, y(rev[i]) - 4); g.fillText(op[i].toFixed(0), x0 + bw * 1.5 + 3, y(op[i]) - 4);
+    g.fillStyle = C.mut; g.fillText(titles[i].slice(2) + (est ? 'E' : ''), L + gw * i + gw / 2, h - 8);
+  });
+  g.fillStyle = '#64b5f6'; g.textAlign = 'left'; g.fillRect(L + 4, 2, 9, 9); g.fillStyle = C.mut; g.fillText('매출', L + 17, 10); g.fillStyle = '#f5b942'; g.fillRect(L + 56, 2, 9, 9); g.fillStyle = C.mut; g.fillText('영업이익', L + 69, 10);
+  // 연간 표
+  const ak = a.trTitleList.map((t) => t.key), at = a.trTitleList.map((t) => t.title.replace(/\.$/, '') + (t.isConsensus === 'Y' ? 'E' : ''));
+  const rowsA = ['매출액', '영업이익', '당기순이익', '영업이익률', 'ROE', 'EPS', 'PER', 'PBR'];
+  const unit = { 매출액: (v) => (v / 1e4).toFixed(1) + '조', 영업이익: (v) => (v / 1e4).toFixed(1) + '조', 당기순이익: (v) => (v / 1e4).toFixed(1) + '조', 영업이익률: (v) => v.toFixed(1) + '%', ROE: (v) => v.toFixed(1) + '%', EPS: (v) => fmt(v) + '원', PER: (v) => v.toFixed(1) + '배', PBR: (v) => v.toFixed(2) + '배' };
+  $('#anntbl').innerHTML = '<tr><th></th>' + at.map((t) => `<th>${t}</th>`).join('') + '</tr>' + rowsA.map((r) => `<tr><td>${r}</td>` + ak.map((k) => { const v = num(get(a, r)[k].value); return `<td class="${v != null && v < 0 ? 'dn' : ''}">${v == null ? '-' : unit[r](v)}</td>`; }).join('') + '</tr>').join('');
+  const r3 = rev[4], r2 = rev[3], o3 = op[4];
+  $('#fnote').innerHTML = `<ul style="margin:4px 0 0 18px;padding:0"><li>3Q26 매출 <b>${r3.toFixed(1)}조</b>(전분기 대비 +${((r3 / r2 - 1) * 100).toFixed(0)}%), 영업이익 <b>${o3.toFixed(1)}조</b>(영업이익률 ${(o3 / r3 * 100).toFixed(1)}%). 6개 분기 연속 사상 최대 실적.</li>
+  <li>4Q26 컨센서스는 매출 ${rev[5].toFixed(1)}조 / 영업이익 ${op[5].toFixed(1)}조로 3Q 대비 영업이익 +${((op[5] / o3 - 1) * 100).toFixed(0)}% 예상. 2026E 연간 영업이익 약 284.8조원(전년 47.2조의 약 6배).</li>
+  <li>3Q 순이익(39.8조)은 영업이익 대비 크게 낮았는데, 원화 강세에 따른 외환손실(약 11.6조)과 Kioxia 등 투자자산 평가손실(약 22.9조)이 영업외로 반영된 영향입니다.</li></ul>`;
+  return { rev, op };
+}
+
+// ---------- ⑤ 리포트 / ⑥ 뉴스 / ⑦ 전망 (텍스트) ----------
+const REP_SUM = {
+  'iM증권': '투자의견 Buy, 목표주가 230만원으로 커버리지 개시. 27년 BPS × P/B 2.3배(상장 이후 평균 +2σ). 6월 고점 대비 10월 저점 -57%로 과거 다운사이클 평균 낙폭(-51%)을 넘어선 과도한 하락으로 판단. 28년 BPS 기준이면 360만원까지 열릴 수 있다는 시나리오 제시.',
+  '하나증권': '3Q 매출 104.6조(분기 첫 100조 돌파), 영업이익 83.3조로 컨센서스 대비 각각 +6.5%, +8.2%. DRAM 가격 +29%, NAND +26%. 영업외 외환·투자자산 평가손실로 순이익은 부진. 메모리 가격 강세를 반영해 실적 추정 상향.',
+  '교보증권': '3Q 영업이익률 79.7%로 사상 최대. 4Q는 M15X 조기 가동·1cnm 수율 개선·HBM4 매출 확대로 매출 126.2조, 영업이익 101.1조(분기 100조 돌파) 전망.',
+  '유안타증권': '3Q 영업이익이 컨센서스 상단(80.0조)을 4.1% 상회. 환율 부정 효과 5~6조에도 6분기 연속 최대 실적. 4Q26 영업이익 118.2조원 제시(제목 기준, 가장 높은 눈높이).',
+  'SK증권': '메모리 공급 부족 심화와 HBM4 출하 개시로 가격 상승이 환율 하락을 상쇄. HBM 판가는 HBM4 시작으로 약 37% 상승 추정. "업황은 여전히 예상을 상회".'
+};
+function text() {
+  $('#reps').innerHTML = D.reports.map((r) => `<div class="rep"><b>${r.brokerName}</b> · ${r.writeDate} · <a href="${r.attachUrl}" target="_blank" rel="noopener" style="color:var(--tx)">${r.title} ↗</a><div class="sub" style="font-size:13px;color:var(--tx);margin-top:3px">${REP_SUM[r.brokerName] || ''}</div></div>`).join('');
+  const up = (2959048 / last.c - 1) * 100;
+  $('#cons').innerHTML = [['컨센서스 평균 목표가', '2,959,048원'], ['현재가 대비 상승여력', '+' + up.toFixed(0) + '%'], ['컨센서스 투자의견', '4.00 / 5 (Buy 우위)'], ['iM증권 목표가', '230만 ~ 360만원']].map((k) => `<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+  const news = [
+    ['12/10', '연합뉴스', '美반도체주 강세에 삼전 2.4%·SK하닉 3.1% 상승 마감', 'https://n.news.naver.com/mnews/article/001/0016492062'],
+    ['12/10', '노컷뉴스', '코스피 1.7%↑·5351 마감… SK하이닉스 자사주 매입 등 기타법인이 5300선 방어', 'https://n.news.naver.com/mnews/article/079/0004219052'],
+    ['12/10', '동아일보', '움츠렸던 반도체株에 다시 훈풍…브로드컴·마이크론이 견인 (메모리 가격 피크아웃 우려 완화)', 'https://n.news.naver.com/mnews/article/020/0003768829'],
+    ['12/10', '조선비즈', '브로드컴 AI 칩 매출 3배 넘게 급증 — HBM 수요 선행지표', 'https://n.news.naver.com/mnews/article/366/0001210832'],
+    ['12/10', '디지털타임스', '[칩이슈] AI칩 매출 245% 뛴 날 낸드값 20% 폭락… 범용 메모리 재고 투매 조짐', 'https://n.news.naver.com/mnews/article/029/0003063910'],
+    ['12/10', 'YTN', '삼전·하이닉스 목표주가 줄하향… 번스타인·노무라 등 외국계 하향, 2027년 반전 가능성은?', 'https://n.news.naver.com/mnews/article/052/0002444992'],
+    ['12/10', '동아일보', '삼전닉스 여윳돈 363조 ‘작년의 8배’ — 한은 "내수 파급 제한적"', 'https://n.news.naver.com/mnews/article/020/0003768828'],
+    ['12/10', '연합뉴스TV', 'SK하이닉스, 日 도쿄대서 첫 기술 세미나… AI 메모리 비전 공유', 'https://n.news.naver.com/mnews/article/422/0000934925']
+  ];
+  $('#news').innerHTML = news.map((n) => `<li><small>${n[0]} · ${n[1]}</small><br><a href="${n[3]}" target="_blank" rel="noopener">${n[2]}</a></li>`).join('');
+}
+
+function outlook(rows) {
+  const eps = 354185, px = last.c, bps = 560881;
+  const sc = [
+    ['하방 (약세)', 'dn', 0.8, '메모리 가격 피크아웃이 확인되고 외국인 매도가 이어지는 경우. 추정 EPS를 20% 하향하고 PER 3배 부여 → ' + fmt(eps * 0.8 * 3) + '원. 직전 10월 저점(1,014,000원) 재시험 위험.', eps * 0.8 * 3],
+    ['기준 (박스권 후 완만한 회복)', 'tx', 0.5, 'EPS 컨센서스를 달성하고 PER 4.5배 부여 → ' + fmt(eps * 4.5) + '원. 120일선(≈166만원)이 1차 저항으로 작동하며 160만원대까지 반등을 가정.', eps * 4.5],
+    ['상방 (재평가)', 'up', 0.3, '28년까지 이익 지속성에 대한 신뢰가 회복되어 PBR 2.3~2.5배 수준 복귀(iM증권 가정 230만원). 외국인 수급이 매수로 전환되는 조건에서만 유효.', 2300000]
+  ];
+  $('#scen').innerHTML = sc.map((s) => `<div><b class="${s[1] === 'tx' ? '' : s[1]}">${s[0]}</b><div class="p ${s[1] === 'tx' ? '' : s[1]}">${fmt(s[4])}원</div><div class="sub">현재가 대비 ${((s[4] / px - 1) * 100 > 0 ? '+' : '') + ((s[4] / px - 1) * 100).toFixed(0)}%</div><div style="font-size:12.5px;margin-top:6px">${s[3]}</div></div>`).join('');
+  const lv = [['저항 3', '최근 60일 종가 고점', Math.max(...closes.slice(-60))], ['저항 2', '120일선', MA[120][N - 1]], ['저항 1', '60일선', MA[60][N - 1]], ['현재가', '', px], ['지지 1', '20일선', MA[20][N - 1]], ['지지 2', '외국인 20일 매집단가', fAvgNow], ['지지 3', '10/25 저점 종가', 1014000]];
+  $('#lvl').innerHTML = '<tr><th>구분</th><th>기준</th><th>가격(원)</th><th>현재가 대비</th></tr>' + lv.map((l) => `<tr><td>${l[0]}</td><td style="text-align:left">${l[1]}</td><td>${fmt(l[2])}</td><td class="${cls(l[2] - px)}">${l[0] === '현재가' ? '-' : ((l[2] / px - 1) * 100).toFixed(1) + '%'}</td></tr>`).join('');
+  $('#chk').innerHTML = [
+    '<b>외국인 순매수 전환 여부</b> — 보유율이 50.47%→49.34%로 떨어진 상태입니다. 12/10 순매수(+2,115억, 잠정)가 일회성인지 연속성이 있는지가 핵심입니다.',
+    '<b>메모리 가격(DRAM·NAND 현물)</b> — 12/10 기사처럼 범용 낸드 가격 급락이 나오면 피크아웃 논쟁이 다시 커집니다.',
+    '<b>HBM4 출하·점유율</b> — 4Q 실적(내년 1월 말 전후)에서 영업이익 100조원 돌파와 가이던스가 확인되어야 목표가 괴리가 좁혀집니다.',
+    '<b>매크로</b> — 미국 금리 인상(25bp)과 점도표 상향. 고금리 장기화 시 반도체 멀티플에 부담입니다.',
+    '<b>자사주 매입·주주환원</b> — 기타법인 자사주 매입이 하단을 받치고 있습니다. 규모와 지속성을 확인하세요.'
+  ].map((t) => `<li style="margin:4px 0">${t}</li>`).join('');
+}
+
+// ---------- 결론 문구 (수치 계산 기반) ----------
+function verdict(rows) {
+  const r20 = rows[1], r60 = rows[2];
+  const above = cumFI[cumFI.length - 1] > cumMA20[cumMA20.length - 1];
+  const holdChg = (49.34 - Math.max(...F.map((r) => r.h))).toFixed(2);
+  $('#verdict').innerHTML = [
+    `<b>수급:</b> 최근 60거래일 외국인 ${sgn(r60.fa)}억원, 기관 ${sgn(r60.ia)}억원 순매도(개인도 순매도). 외국인 보유율은 구간 최고 대비 ${holdChg}%p 감소. 다만 12/10에 외국인 +2,115억·기관 +64억(잠정)으로 5거래일 연속 매도세가 끊겼습니다.`,
+    `<b>매집이평:</b> 외+기 누적순매수(${sgn(cumFI[cumFI.length - 1] / 1e4)}만주)는 20일 이평(${sgn(cumMA20[cumMA20.length - 1] / 1e4)}만주) ${above ? '위' : '아래'}에 있어 ${above ? '단기 매집 전환 초입' : '아직 분산 국면'}이며, 외국인 최근 20일 매수일 평균단가는 ${fmt(fAvgNow)}원으로 현재가가 이를 ${last.c >= fAvgNow ? '상회' : '하회'}합니다.`,
+    `<b>차트:</b> 현재가는 20일선(${fmt(MA[20][N - 1])}) 위, 60일선(${fmt(MA[60][N - 1])})·120일선(${fmt(MA[120][N - 1])}) 아래. 6월 고점(2,919,000원) 대비 -${((1 - last.c / 2919000) * 100).toFixed(0)}% 조정 후 10월 저점(1,014,000원)에서 반등한 박스권 하단부입니다.`,
+    `<b>펀더멘털:</b> 3Q26 영업이익 83.3조원(OPM 79.7%), 4Q 컨센서스 약 103.5조원. 추정 PER 3.6배·컨센서스 목표가 295.9만원으로 밸류에이션 괴리는 매우 크지만, 시장은 28년 이익 감소(피크아웃)를 선반영 중입니다.`,
+    `<b>판단:</b> 실적과 밸류에이션은 매력적이나 수급이 아직 돌아서지 않아 <u>중립~조건부 반등</u> 구간입니다. 60일선(≈140만원) 회복과 외국인 순매수 연속성이 확인될 때 추세 전환 신뢰도가 높아집니다.`
+  ].map((t) => `<li>${t}</li>`).join('');
+}
+
+function render() { chart1(); chart2(); fin(); }
+const rows = tables(); text(); outlook(rows); verdict(rows); render();
+let to; addEventListener('resize', () => { clearTimeout(to); to = setTimeout(render, 150); });
+</script>
+</body>
+</html>
